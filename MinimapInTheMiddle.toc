@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Minimap in the Middle - Farming HUD for Herbs
+## Notes: Lightweight farming HUD: your minimap in the middle of the screen, transparent, with only herb and ore dots. /mitm
+## Author: Philemone
+## Version: 1.0.0
+## SavedVariables: MinimapInTheMiddleDB
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+
+MinimapInTheMiddle.lua
+Options.lua

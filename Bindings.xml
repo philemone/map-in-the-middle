@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="MINIMAPINTHEMIDDLE_TOGGLE" header="MINIMAPINTHEMIDDLE" category="ADDONS">
+		MinimapInTheMiddle_Toggle()
+	</Binding>
+</Bindings>
