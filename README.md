@@ -1,5 +1,7 @@
 # Minimap in the Middle
 
+<img src="media/logo.png" alt="Minimap in the Middle logo" width="160">
+
 Lightweight farming HUD for WoW Forever.
 Puts your minimap in the middle of the screen, transparent, with just the gathering dots.
 Like FarmHud, minus everything you don't need while picking flowers.
