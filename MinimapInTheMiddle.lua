@@ -16,6 +16,7 @@ local DEFAULTS = {
 	offsetX = 0,
 	offsetY = 0,
 	mapAlpha = 0.35, -- terrain only, blips stay opaque
+	zoom = 0, -- 0 is the widest view
 	rotate = true,
 	hideOtherTracking = true,
 	hideInCombat = false,
@@ -503,21 +504,32 @@ local function ApplyLayout()
 	MinimapMT.SetScale(Minimap, 1)
 	MinimapMT.SetSize(Minimap, size, size)
 	MinimapMT.SetAlpha(Minimap, db.mapAlpha)
-	-- widest view; the check keeps MINIMAP_UPDATE_ZOOM from looping
-	if Minimap:GetZoom() ~= 0 then MinimapMT.SetZoom(Minimap, 0) end
+	-- the check keeps MINIMAP_UPDATE_ZOOM from looping
+	local zoom = math.min(db.zoom, Minimap:GetZoomLevels() - 1)
+	if Minimap:GetZoom() ~= zoom then MinimapMT.SetZoom(Minimap, zoom) end
 	UpdateEdge()
 	C_Timer.After(0, function() if active then Sweep(false) end end)
 end
 
--- Alt held: take mouse motion for blip tooltips, clicks still go through to the world.
--- Otherwise ignore the mouse completely, motion alone already blocks world mouseover.
+local function OnMouseWheel(_, delta)
+	local zoom = math.max(0, math.min(db.zoom + delta, Minimap:GetZoomLevels() - 1))
+	if zoom == db.zoom then return end
+	db.zoom = zoom
+	MinimapMT.SetZoom(Minimap, zoom)
+end
+
+-- Alt held: take mouse motion for blip tooltips and the wheel for zoom, clicks still go
+-- through to the world. Otherwise ignore the mouse completely, motion alone already
+-- blocks world mouseover and the wheel would steal camera zoom.
 local function UpdateHover()
-	local hover = active and db.hoverNames and IsAltKeyDown()
-	if hover then
+	if not active then return end
+	local alt = IsAltKeyDown()
+	MinimapMT.EnableMouseWheel(Minimap, alt)
+	if alt and db.hoverNames then
 		MinimapMT.EnableMouse(Minimap, true)
 		if Minimap.SetMouseClickEnabled then MinimapMT.SetMouseClickEnabled(Minimap, false) end
 	else
-		if active then MinimapMT.EnableMouse(Minimap, false) end
+		MinimapMT.EnableMouse(Minimap, false)
 		if GameTooltip:GetOwner() == Minimap then GameTooltip:Hide() end
 	end
 end
@@ -541,6 +553,7 @@ local function Enable()
 	m.zoom = Minimap:GetZoom()
 	m.mouse = Minimap:IsMouseEnabled()
 	m.wheel = Minimap:IsMouseWheelEnabled()
+	m.wheelScript = Minimap:GetScript("OnMouseWheel")
 
 	standIn:SetParent(m.parent)
 	standIn:SetScale(m.scale)
@@ -562,6 +575,7 @@ local function Enable()
 	MinimapMT.SetFrameLevel(Minimap, 1)
 	MinimapMT.EnableMouse(Minimap, false)
 	MinimapMT.EnableMouseWheel(Minimap, false)
+	MinimapMT.SetScript(Minimap, "OnMouseWheel", OnMouseWheel)
 	hud:Show()
 	ApplyLayout()
 	MinimapMT.Show(Minimap)
@@ -591,6 +605,7 @@ local function Disable()
 	if Minimap.SetMouseClickEnabled then MinimapMT.SetMouseClickEnabled(Minimap, m.mouse) end
 	if GameTooltip:GetOwner() == Minimap then GameTooltip:Hide() end
 	MinimapMT.EnableMouseWheel(Minimap, m.wheel)
+	MinimapMT.SetScript(Minimap, "OnMouseWheel", m.wheelScript)
 	MinimapMT.ClearAllPoints(Minimap)
 	for _, p in ipairs(m.points) do MinimapMT.SetPoint(Minimap, unpack(p)) end
 	MinimapMT.SetZoom(Minimap, math.min(m.zoom, Minimap:GetZoomLevels()))
@@ -629,6 +644,9 @@ function ns.ApplySettings()
 end
 
 ns.Toggle = MinimapInTheMiddle_Toggle
+ns.Print = Print
+ns.Readable = Readable
+ns.button = button
 ns.IsActive = function() return active end
 ns.DEFAULTS = DEFAULTS
 

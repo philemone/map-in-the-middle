@@ -128,7 +128,8 @@ local tracking = Check("hideOtherTracking", "Hide other tracking", rotate, 0, -2
 local trackingHint = Hint("Flight masters, vendors and similar. Quest areas are always hidden. Everything comes back when the HUD closes.", tracking, 30, 2)
 local hideInCombat = Check("hideInCombat", "Hide in combat", trackingHint, -30, -10)
 local hoverNames = Check("hoverNames", "Hold Alt to see plant names", hideInCombat, 0, -2)
-Check("showButton", "Show minimap button", hoverNames, 0, -2)
+local showButton = Check("showButton", "Show minimap button", hoverNames, 0, -2)
+Hint("Alt + mouse wheel over the map zooms in and out.", showButton, 30, 2)
 
 -- right column
 local edgeHeader = Header("Map edge", RIGHT_X)
