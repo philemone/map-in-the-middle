@@ -11,7 +11,6 @@ Like FarmHud, minus everything you don't need while picking flowers.
 - Transparent minimap HUD in the middle of the screen, click-through
 - Quest areas and other tracking hidden while the HUD is up
 - Hold Alt over a dot to see what it is
-- Node names colored by your Herbalism / Mining skill, red with the required level if you can't gather it yet (English client)
 - Alt + mouse wheel over the map to zoom
 - Adjustable size, map opacity and position
 - Optional ring around the HUD, solid or dashed

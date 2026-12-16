@@ -8,5 +8,4 @@
 
 MinimapInTheMiddle.lua
 Options.lua
-Skill.lua
 Welcome.lua

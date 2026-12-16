@@ -645,7 +645,6 @@ end
 
 ns.Toggle = MinimapInTheMiddle_Toggle
 ns.Print = Print
-ns.Readable = Readable
 ns.button = button
 ns.IsActive = function() return active end
 ns.DEFAULTS = DEFAULTS
@@ -712,6 +711,8 @@ SlashCmdList.MINIMAPINTHEMIDDLE = function(msg)
 	elseif msg == "debug" then
 		ns.debug = not ns.debug
 		Print("debug " .. (ns.debug and "on" or "off"))
+	elseif msg == "welcome" then
+		ns.ShowWelcome()
 	elseif msg == "" or msg == "toggle" then
 		MinimapInTheMiddle_Toggle()
 	else
