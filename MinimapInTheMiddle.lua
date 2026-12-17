@@ -272,8 +272,15 @@ local function AnchoredTo(points, frame)
 	return false
 end
 
+-- GatherMate node pins belong on the HUD, not in the corner
+local function IsMapPin(obj)
+	local name = obj.GetName and obj:GetName()
+	return type(name) == "string" and name:find("^GatherMatePin") ~= nil
+end
+
 local function Relocate(obj)
 	if movedObjects[obj] or obj == hud or obj == standIn or obj == Minimap or obj == pinSink or obj == button then return end
+	if IsMapPin(obj) then return end
 	if obj.IsForbidden and obj:IsForbidden() then return end
 	if InCombatLockdown() and obj.IsProtected and obj:IsProtected() then return end
 
@@ -322,6 +329,7 @@ end
 -- it resizes, so they'd end up orbiting the HUD. Hide anything that does that.
 local function HideIfOnMinimap(obj)
 	if hiddenObjects[obj] or obj == hud or obj == standIn or obj == Minimap or obj == pinSink or obj == button then return end
+	if IsMapPin(obj) then return end
 	if obj.IsForbidden and obj:IsForbidden() then return end
 	if not AnchoredTo(GetPoints(obj), Minimap) then return end
 	local record = { alpha = obj:GetAlpha() }
@@ -345,6 +353,40 @@ local function Sweep(full)
 		SweepChildren(MinimapCluster)
 		SweepChildren(UIParent)
 	end
+end
+
+-- Pins sit on the Minimap, so they'd fade along with the terrain. Their own alpha
+-- (GatherMate's icon alpha setting) is what should count.
+local opaquePins = {}
+
+local function KeepPinsOpaque()
+	if not Minimap.SetIgnoreParentAlpha then return end
+	for _, child in ipairs({ Minimap:GetChildren() }) do
+		if not opaquePins[child] and IsMapPin(child) then
+			child:SetIgnoreParentAlpha(true)
+			opaquePins[child] = true
+		end
+	end
+end
+
+local function ReleasePins()
+	for pin in pairs(opaquePins) do pin:SetIgnoreParentAlpha(false) end
+	wipe(opaquePins)
+end
+
+local hookedGatherMate = false
+
+local function HookGatherMate()
+	if hookedGatherMate then return end
+	local gatherMate = LibStub and LibStub("AceAddon-3.0", true)
+	gatherMate = gatherMate and gatherMate:GetAddon("GatherMate2", true)
+	local display = gatherMate and gatherMate:GetModule("Display", true)
+	if not (display and display.UpdateMiniMap) then return end
+	-- new pins show up here, catch them before they get drawn faded
+	hooksecurefunc(display, "UpdateMiniMap", function()
+		if active then KeepPinsOpaque() end
+	end)
+	hookedGatherMate = true
 end
 
 local function UnhideAll()
@@ -585,8 +627,13 @@ local function Enable()
 	DisableTracking()
 
 	UpdateHover()
+	HookGatherMate()
+	KeepPinsOpaque()
 	Sweep(true)
-	sweepTicker = C_Timer.NewTicker(1, function() Sweep(false) end)
+	sweepTicker = C_Timer.NewTicker(1, function()
+		Sweep(false)
+		KeepPinsOpaque()
+	end)
 end
 
 local function Disable()
@@ -615,6 +662,7 @@ local function Disable()
 	if sweepTicker then sweepTicker:Cancel() end
 	sweepTicker = nil
 	UnhideAll()
+	ReleasePins()
 	RestoreAll()
 	SinkPins(false)
 	standIn:Hide()
